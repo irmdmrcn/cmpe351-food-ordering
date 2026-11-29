@@ -1,22 +1,51 @@
 erDiagram
-    CUSTOMER ||--o{ CUSTOMER_ADDRESS : saves
+    CUSTOMER ||--|{ CUSTOMER_ADDRESS : saves
     CUSTOMER ||--o{ CUSTOMER_ORDER : places
-    CUSTOMER_ADDRESS ||--o{ CUSTOMER_ORDER : delivery_address_for
+    CUSTOMER ||--|| WALLET : owns
+    WALLET ||--o{ WALLET_TRANSACTION : records
+    CUSTOMER_ADDRESS ||--o{ CUSTOMER_ORDER : selected_for
     BRANCH ||--o{ CUSTOMER_ORDER : receives
-    CUSTOMER_ORDER ||--o{ ORDER_LINE : contains
-    MENU_ITEM ||--o{ ORDER_LINE : appears_in
-    MENU_ITEM ||--|{ RECIPE_LINE : requires
-    INGREDIENT ||--o{ RECIPE_LINE : used_in
+    BRANCH ||--o{ EMPLOYEE : employs
+    EMPLOYEE o|--o{ EMPLOYEE : manages
+    EMPLOYEE ||--o| COURIER : courier_subtype
+    EMPLOYEE ||--o| COOK : cook_subtype
     BRANCH ||--o{ BRANCH_STOCK : maintains
-    INGREDIENT ||--o{ BRANCH_STOCK : stocked_as
+    INGREDIENT ||--o{ BRANCH_STOCK : stocked_in
+    BRANCH_STOCK ||--o{ STOCK_MOVEMENT : history
+    BRANCH_STOCK ||--o{ STOCK_RESERVATION : reserves
+    CATEGORY ||--o{ MENU_ITEM : groups
+    MENU_ITEM ||--|{ RECIPE_LINE : uses
+    INGREDIENT ||--o{ RECIPE_LINE : ingredient_of
+    SUPPLIER ||--o{ SUPPLIER_OFFER : offers
+    INGREDIENT ||--o{ SUPPLIER_OFFER : offered_by
+    SUPPLIER ||--o{ PURCHASE_ORDER : fulfills
+    BRANCH ||--o{ PURCHASE_ORDER : requests
+    PURCHASE_ORDER ||--|{ PURCHASE_ORDER_LINE : contains
+    INGREDIENT ||--o{ PURCHASE_ORDER_LINE : purchased_as
+    PURCHASE_ORDER_LINE ||--o{ PURCHASE_RECEIPT : received_in
+    CUSTOMER_ORDER ||--o{ ORDER_LINE : contains
+    MENU_ITEM ||--o{ ORDER_LINE : selected_in
+    CUSTOMER_ORDER ||--o{ STOCK_RESERVATION : creates
+    CUSTOMER_ORDER ||--o{ PAYMENT : paid_through
+    CAMPAIGN o|--o{ CUSTOMER_ORDER : applied_to
+    COURIER ||--o{ COURIER_SHIFT : works
+    BRANCH ||--o{ COURIER_SHIFT : schedules
+    CUSTOMER_ORDER ||--o| DELIVERY : delivered_as
+    COURIER ||--o{ DELIVERY : carries
+    COURIER_SHIFT ||--o{ DELIVERY : dispatched_during
+    CUSTOMER_ORDER ||--o| REVIEW : receives
+    BRANCH ||--o{ PREP_BATCH : produces
+    INGREDIENT ||--o{ PREP_BATCH : prepared_product
+    INGREDIENT ||--o{ PREP_RECIPE_LINE : prepared_target
+    INGREDIENT ||--o{ PREP_RECIPE_LINE : source_component
+    BRANCH ||--o{ AUDIT_LOG : related_to
 
     CUSTOMER {
         int customer_id PK
         string full_name
-        string email
+        string email UK
         string phone
     }
-
     CUSTOMER_ADDRESS {
         int address_id PK
         int customer_id FK
@@ -24,55 +53,197 @@ erDiagram
         string district
         string street_address
     }
-
     BRANCH {
         int branch_id PK
+        string branch_code UK
         string branch_name
         string city
         string district
+        decimal current_delivery_fee
     }
-
-    CUSTOMER_ORDER {
-        int order_id PK
-        int customer_id FK
-        int address_id FK
+    EMPLOYEE {
+        int employee_id PK
         int branch_id FK
-        datetime order_time
-        string status
-        decimal delivery_fee
-        decimal total_amount
+        int manager_id FK
+        string full_name
+        decimal monthly_wage
+        string employee_type
     }
-
-    ORDER_LINE {
-        int order_id PK,FK
-        int line_no PK
-        int menu_item_id FK
-        int quantity
-        decimal unit_price
+    COURIER {
+        int employee_id PK,FK
+        string vehicle_type
+        string license_plate
     }
-
+    COOK {
+        int employee_id PK,FK
+        string kitchen_station
+    }
+    CATEGORY {
+        int category_id PK
+        string category_name UK
+    }
     MENU_ITEM {
         int menu_item_id PK
+        int category_id FK
         string item_name
-        decimal menu_price
+        decimal current_price
+        boolean active
     }
-
     INGREDIENT {
         int ingredient_id PK
-        string ingredient_name
-        string unit
+        string ingredient_name UK
+        string measurement_unit
+        boolean is_prepared
     }
-
     RECIPE_LINE {
         int menu_item_id PK,FK
         int ingredient_id PK,FK
         decimal quantity_per_portion
     }
-
+    PREP_RECIPE_LINE {
+        int prepared_ingredient_id PK,FK
+        int source_ingredient_id PK,FK
+        decimal quantity_per_batch
+        decimal batch_yield
+    }
+    SUPPLIER {
+        int supplier_id PK
+        string supplier_name
+        string contact_email
+    }
+    SUPPLIER_OFFER {
+        int supplier_id PK,FK
+        int ingredient_id PK,FK
+        decimal unit_price
+        int lead_time_days
+        boolean is_preferred
+    }
+    PURCHASE_ORDER {
+        int purchase_order_id PK
+        int supplier_id FK
+        int branch_id FK
+        datetime created_at
+        string status
+    }
+    PURCHASE_ORDER_LINE {
+        int purchase_order_id PK,FK
+        int line_no PK
+        int ingredient_id FK
+        decimal ordered_quantity
+        decimal unit_price
+    }
+    PURCHASE_RECEIPT {
+        int receipt_id PK
+        int purchase_order_id FK
+        int line_no FK
+        datetime received_at
+        decimal received_quantity
+    }
     BRANCH_STOCK {
         int branch_id PK,FK
         int ingredient_id PK,FK
         decimal on_hand
         decimal reserved
         decimal reorder_level
+    }
+    STOCK_MOVEMENT {
+        int movement_id PK
+        int branch_id FK
+        int ingredient_id FK
+        decimal quantity_change
+        datetime movement_time
+        string movement_type
+    }
+    STOCK_RESERVATION {
+        int reservation_id PK
+        int order_id FK
+        int branch_id FK
+        int ingredient_id FK
+        decimal reserved_quantity
+    }
+    CUSTOMER_ORDER {
+        int order_id PK
+        int customer_id FK
+        int address_id FK
+        int branch_id FK
+        int campaign_id FK
+        datetime order_time
+        datetime promised_at
+        string status
+        decimal delivery_fee_charged
+        decimal subtotal
+        decimal discount
+        decimal total_amount
+    }
+    ORDER_LINE {
+        int order_id PK,FK
+        int line_no PK
+        int menu_item_id FK
+        int quantity
+        decimal unit_price_charged
+    }
+    CAMPAIGN {
+        int campaign_id PK
+        string campaign_code UK
+        datetime valid_from
+        datetime valid_until
+        int max_uses
+        decimal minimum_subtotal
+    }
+    PAYMENT {
+        int payment_id PK
+        int order_id FK
+        decimal amount
+        string payment_method
+        string payment_type
+        datetime paid_at
+    }
+    WALLET {
+        int customer_id PK,FK
+        decimal current_balance
+    }
+    WALLET_TRANSACTION {
+        int transaction_id PK
+        int customer_id FK
+        decimal amount_change
+        string transaction_type
+        datetime transaction_time
+    }
+    COURIER_SHIFT {
+        int shift_id PK
+        int employee_id FK
+        int branch_id FK
+        datetime shift_start
+        datetime shift_end
+    }
+    DELIVERY {
+        int delivery_id PK
+        int order_id FK,UK
+        int courier_id FK
+        int shift_id FK
+        datetime dispatched_at
+        datetime delivered_at
+    }
+    REVIEW {
+        int review_id PK
+        int order_id FK,UK
+        int rating
+        string comment
+    }
+    PREP_BATCH {
+        int prep_batch_id PK
+        int branch_id FK
+        int prepared_ingredient_id FK
+        int batch_count
+        string status
+        datetime completed_at
+    }
+    AUDIT_LOG {
+        int audit_id PK
+        int branch_id FK
+        string table_name
+        string changed_by
+        string old_value_json
+        string new_value_json
+        datetime changed_at
     }
