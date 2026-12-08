@@ -211,4 +211,4 @@ The legacy FD `(branch_code, delivery_district) -> delivery_fee` models the old 
 
 The names above illustrate normalization of the **legacy export**; they do not replace the application's required table names. In the final `food` schema, the corresponding concepts map to `food.customer_order`, `food.order_line`, `food.branch`, `food.customer`, `food.menu_item`, plus courier/employee and delivery-fee data as designed in the ER model.
 
-**Status:** Analytical decomposition prepared. The SQL check is not yet executed against populated PostgreSQL tables. The final report should include actual `EXCEPT ALL` output after loading sample data.
+**Status:** Verified on PostgreSQL 17 with the [B2 SQL check](../../sql/b2_lossless_check.sql). All three checks passed.
