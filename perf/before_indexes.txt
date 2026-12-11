@@ -1,0 +1,70 @@
+Pager usage is off.
+ANALYZE
+                                                                            QUERY PLAN                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..6595.41 rows=856 width=36) (actual time=0.117..9.443 rows=841 loops=1)
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=2834
+   ->  Parallel Seq Scan on stock_movement  (cost=0.00..5509.81 rows=504 width=36) (actual time=0.239..6.474 rows=420 loops=2)
+         Filter: ((movement_time >= '2026-06-15 00:00:00+03'::timestamp with time zone) AND (movement_time < '2026-06-16 00:00:00+03'::timestamp with time zone))
+         Rows Removed by Filter: 151208
+         Buffers: shared hit=2834
+ Planning:
+   Buffers: shared hit=37
+ Planning Time: 0.091 ms
+ Execution Time: 9.479 ms
+(12 rows)
+
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on stock_movement  (cost=823.44..4980.65 rows=213 width=36) (actual time=0.860..4.349 rows=423 loops=1)
+   Recheck Cond: (branch_id = 1)
+   Filter: ((movement_time >= '2026-06-15 00:00:00+03'::timestamp with time zone) AND (movement_time < '2026-06-16 00:00:00+03'::timestamp with time zone))
+   Rows Removed by Filter: 75410
+   Heap Blocks: exact=732
+   Buffers: shared hit=796
+   ->  Bitmap Index Scan on movement_stock  (cost=0.00..823.39 rows=75612 width=0) (actual time=0.791..0.791 rows=75833 loops=1)
+         Index Cond: (branch_id = 1)
+         Buffers: shared hit=64
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.069 ms
+ Execution Time: 4.366 ms
+(13 rows)
+
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..6522.91 rows=131 width=36) (actual time=0.061..9.204 rows=150 loops=1)
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=2834
+   ->  Parallel Seq Scan on stock_movement  (cost=0.00..5509.81 rows=77 width=36) (actual time=3.442..7.711 rows=75 loops=2)
+         Filter: ((movement_time >= '2026-01-01 00:00:00+03'::timestamp with time zone) AND (movement_type = 'PURCHASE'::text))
+         Rows Removed by Filter: 151554
+         Buffers: shared hit=2834
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.025 ms
+ Execution Time: 9.211 ms
+(12 rows)
+
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=6509.88..6509.89 rows=1 width=32) (actual time=12.630..13.157 rows=1 loops=1)
+   Buffers: shared hit=2834
+   ->  Gather  (cost=6509.76..6509.87 rows=1 width=32) (actual time=12.596..13.153 rows=2 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=2834
+         ->  Partial Aggregate  (cost=5509.76..5509.77 rows=1 width=32) (actual time=11.760..11.760 rows=1 loops=2)
+               Buffers: shared hit=2834
+               ->  Parallel Seq Scan on stock_movement  (cost=0.00..5063.84 rows=178369 width=5) (actual time=0.002..6.906 rows=151629 loops=2)
+                     Filter: (movement_time >= '2026-01-01 00:00:00+03'::timestamp with time zone)
+                     Buffers: shared hit=2834
+ Planning:
+   Buffers: shared hit=21
+ Planning Time: 0.049 ms
+ Execution Time: 13.172 ms
+(15 rows)
+

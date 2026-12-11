@@ -1,0 +1,62 @@
+Pager usage is off.
+ANALYZE
+                                                                              QUERY PLAN                                                                              
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on stock_movement  (cost=12.58..1795.07 rows=808 width=36) (actual time=0.395..0.452 rows=841 loops=1)
+   Recheck Cond: ((movement_time >= '2026-06-15 00:00:00+03'::timestamp with time zone) AND (movement_time < '2026-06-16 00:00:00+03'::timestamp with time zone))
+   Heap Blocks: exact=32
+   Buffers: shared hit=32 read=3
+   ->  Bitmap Index Scan on movement_time_idx  (cost=0.00..12.38 rows=808 width=0) (actual time=0.391..0.391 rows=841 loops=1)
+         Index Cond: ((movement_time >= '2026-06-15 00:00:00+03'::timestamp with time zone) AND (movement_time < '2026-06-16 00:00:00+03'::timestamp with time zone))
+         Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=41 read=3
+ Planning Time: 0.308 ms
+ Execution Time: 0.477 ms
+(11 rows)
+
+                                                                                     QUERY PLAN                                                                                     
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using movement_branch_time_idx on stock_movement  (cost=0.42..588.27 rows=199 width=36) (actual time=0.398..0.420 rows=423 loops=1)
+   Index Cond: ((branch_id = 1) AND (movement_time >= '2026-06-15 00:00:00+03'::timestamp with time zone) AND (movement_time < '2026-06-16 00:00:00+03'::timestamp with time zone))
+   Buffers: shared hit=32 read=4
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.024 ms
+ Execution Time: 0.430 ms
+(7 rows)
+
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on stock_movement  (cost=9.32..505.11 rows=152 width=36) (actual time=0.008..0.012 rows=150 loops=1)
+   Recheck Cond: ((movement_time >= '2026-01-01 00:00:00+03'::timestamp with time zone) AND (movement_type = 'PURCHASE'::text))
+   Heap Blocks: exact=2
+   Buffers: shared hit=2 read=1
+   ->  Bitmap Index Scan on movement_purchase_time_idx  (cost=0.00..9.29 rows=152 width=0) (actual time=0.005..0.005 rows=150 loops=1)
+         Index Cond: (movement_time >= '2026-01-01 00:00:00+03'::timestamp with time zone)
+         Buffers: shared read=1
+ Planning:
+   Buffers: shared hit=10 read=1
+ Planning Time: 0.029 ms
+ Execution Time: 0.016 ms
+(11 rows)
+
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=6509.93..6509.94 rows=1 width=32) (actual time=12.741..13.331 rows=1 loops=1)
+   Buffers: shared hit=2834
+   ->  Gather  (cost=6509.81..6509.92 rows=1 width=32) (actual time=12.705..13.327 rows=2 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=2834
+         ->  Partial Aggregate  (cost=5509.81..5509.82 rows=1 width=32) (actual time=11.779..11.779 rows=1 loops=2)
+               Buffers: shared hit=2834
+               ->  Parallel Seq Scan on stock_movement  (cost=0.00..5063.84 rows=178387 width=5) (actual time=0.003..7.037 rows=151629 loops=2)
+                     Filter: (movement_time >= '2026-01-01 00:00:00+03'::timestamp with time zone)
+                     Buffers: shared hit=2834
+ Planning:
+   Buffers: shared hit=24
+ Planning Time: 0.032 ms
+ Execution Time: 13.345 ms
+(15 rows)
+

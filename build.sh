@@ -13,8 +13,7 @@ if [[ "$("${PSQL[@]}" -Atc "SELECT EXISTS(SELECT 1 FROM pg_namespace WHERE nspna
     "${PSQL[@]}" -c 'DROP SCHEMA food CASCADE'
 fi
 
-for file in sql/01_schema.sql sql/06_seed.sql sql/02_functions.sql sql/03_triggers.sql sql/04_views.sql sql/05_security.sql sql/20_tests.sql sql/22_routine_smoke_tests.sql sql/21_security_tests.sql; do
-    echo "Running $file"
+for file in sql/01_schema.sql sql/06_seed.sql sql/02_functions.sql sql/03_triggers.sql sql/04_views.sql sql/05_security.sql sql/07_indexes.sql sql/20_tests.sql sql/22_routine_smoke_tests.sql sql/21_security_tests.sql; do    echo "Running $file"
     "${PSQL[@]}" -f "$file"
 done
 
