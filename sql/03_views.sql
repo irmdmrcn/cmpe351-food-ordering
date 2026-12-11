@@ -1,0 +1,9 @@
+BEGIN;
+SET search_path TO food, public;
+CREATE VIEW v_branch_stock AS SELECT b.branch_code,i.ingredient_name,i.measurement_unit,s.on_hand,s.reserved,s.on_hand-s.reserved AS available,s.reorder_level FROM branch_stock s JOIN branch b USING(branch_id) JOIN ingredient i USING(ingredient_id);
+CREATE VIEW v_order_payment_status AS SELECT o.order_id,o.status,o.total_amount,coalesce(sum(p.amount) FILTER(WHERE p.payment_type='PAYMENT'),0) AS paid,coalesce(sum(p.amount) FILTER(WHERE p.payment_type='REFUND'),0) AS refunded, o.total_amount-coalesce(sum(p.amount) FILTER(WHERE p.payment_type='PAYMENT'),0) AS outstanding FROM customer_order o LEFT JOIN payment p USING(order_id) GROUP BY o.order_id;
+CREATE VIEW v_daily_branch_sales AS SELECT b.branch_code,(o.order_time AT TIME ZONE 'Europe/Istanbul')::date AS sale_date,count(*) AS order_count,sum(o.total_amount) AS gross_sales FROM customer_order o JOIN branch b USING(branch_id) WHERE o.status='DELIVERED' GROUP BY 1,2;
+CREATE VIEW v_purchase_receipt_status AS SELECT l.purchase_order_id,l.line_no,l.ingredient_id,l.ordered_quantity,coalesce(sum(r.received_quantity),0) AS received_quantity,l.ordered_quantity-coalesce(sum(r.received_quantity),0) AS remaining_quantity FROM purchase_order_line l LEFT JOIN purchase_receipt r USING(purchase_order_id,line_no) GROUP BY l.purchase_order_id,l.line_no;
+CREATE VIEW v_courier_workload AS SELECT c.employee_id,e.full_name,b.branch_code,count(d.delivery_id) FILTER(WHERE d.delivered_at IS NULL) AS active_deliveries,count(d.delivery_id) FILTER(WHERE d.delivered_at IS NOT NULL) AS completed_deliveries FROM courier c JOIN employee e USING(employee_id) JOIN branch b USING(branch_id) LEFT JOIN delivery d ON d.courier_id=c.employee_id GROUP BY c.employee_id,e.full_name,b.branch_code;
+CREATE VIEW v_customer_directory AS SELECT customer_id,full_name FROM customer;
+COMMIT;
