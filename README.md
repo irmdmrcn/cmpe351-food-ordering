@@ -52,3 +52,43 @@ Tested on December 11, 2026.
 - 120 customer orders
 - 342 order lines
 - 80 branch stock records
+## Final Implementation
+
+The final version includes:
+
+- 31 relational tables with integrity constraints.
+- 120 customers, 420 orders and 1,664 order lines.
+- 20 analytical SQL queries.
+- Functions, stored procedures and triggers.
+- Role-based access control and security tests.
+- Business rule enforcement and integrity tests.
+- Transaction management and atomic rollback tests.
+- Concurrency experiments and isolation levels.
+- Index optimization and EXPLAIN ANALYZE results.
+- 300,000 additional performance records.
+
+### Installation
+
+Requirements: PostgreSQL 17 and Bash.
+
+    createdb lezzet_final
+    bash build.sh lezzet_final
+
+To rebuild the project schema in the test database
+(warning: existing project data will be deleted):
+
+    RESET=1 bash build.sh lezzet_final
+
+### Run SQL Queries
+
+    psql -X -v ON_ERROR_STOP=1 -d lezzet_final -f sql/10_queries.sql
+
+### Documentation
+
+- [Final Report](docs/REPORT.pdf)
+- [ER Diagram](docs/ER.pdf)
+- [Normalization](docs/B/)
+- [Concurrency Experiments](concurrency/)
+- [Performance Analysis](perf/)
+- [SQL Implementation](sql/)
+
